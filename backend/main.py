@@ -10,6 +10,7 @@ import shutil
 from typing import Optional
 from pydantic import BaseModel
 from fastapi import FastAPI, Query, HTTPException, UploadFile, File, Form
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 # Ensure the root project directory is on sys.path so we can import DataPreprocessing
@@ -173,6 +174,21 @@ def refresh_ai_analytics_endpoint():
     Forces immediate regeneration of AI fleet intelligence via Google Gemini API.
     """
     return get_fleet_ai_analytics(force_refresh=True)
+
+
+@app.get("/api/download/patent-doc")
+def download_patent_document():
+    """
+    Downloads the completed, officially formatted Patent Application Word Document (.docx).
+    """
+    doc_path = os.path.join(PROJECT_ROOT, "Patent_Application_Mainframe_Ride_Analytics.docx")
+    if not os.path.exists(doc_path):
+        raise HTTPException(status_code=404, detail="Patent document not found.")
+    return FileResponse(
+        path=doc_path,
+        filename="Patent_Application_Mainframe_Ride_Analytics.docx",
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
 
 
 @app.get("/api/mainframe/jobs")
